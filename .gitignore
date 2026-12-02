@@ -1,0 +1,16 @@
+*.apk
+*.aab
+*.dex
+*.dll
+*.so
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+local.properties
+.env
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
