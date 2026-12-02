@@ -37,6 +37,41 @@ It does not distribute the game or its proprietary components.
 
 See the documentation for the investigation details and limitations.
 
+## Architecture
+
+This investigation involved two independent compatibility paths.
+
+```mermaid
+flowchart TD
+    A[Original Unity Android APK]
+    A --> B[Lenovo startup investigation]
+    A --> C[Samsung Android 16 JNI investigation]
+
+    B --> D[Persistent data path exception]
+    D --> E[Managed-code workaround]
+    E --> F[Successful Lenovo launch]
+
+    C --> G[ServiceConnection callback crash]
+    G --> H[Smali compatibility modification]
+    H --> I[Successful Samsung launch]
+```
+
+## Device Testing Evidence
+
+### Lenovo TB311XU
+
+![Temple Run Oz running on Lenovo tablet](screenshots/lenovo-tablet-gameplay.png)
+
+### Samsung Galaxy A15
+
+![Temple Run Oz running on Samsung Galaxy A15](screenshots/samsung-a15-gameplay.png)
+
+![Samsung Galaxy A15 display behaviour](screenshots/samsung-a15-fullscreen.png)
+
+**Testing scope:** Successful application launches were verified on
+both devices running Android 16. Full-screen behaviour, extended
+stability and complete gameplay compatibility remain unverified.
+
 ## Repository structure
 
 - `docs/`: Technical investigation and findings.
