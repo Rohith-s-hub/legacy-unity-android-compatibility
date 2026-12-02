@@ -1,0 +1,26 @@
+flowchart TD
+    A["Original Temple Run: Oz APK"]
+
+    A --> B["Inspect application and identify failures"]
+
+    B --> C["Investigation A: Lenovo"]
+    B --> D["Investigation B: Samsung"]
+
+    C --> E["Unity startup black screen"]
+    E --> F["Logcat and ILSpy"]
+    F --> G["persistentDataPath exception"]
+    G --> H["Mono.Cecil managed-code workaround"]
+    H --> I["Rebuild and sign APK"]
+    I --> J["Successful launch on Lenovo TB311XU"]
+
+    D --> K["Android 16 JNI callback crash"]
+    K --> L["JADX and Apktool investigation"]
+    L --> M["Java dynamic proxy and Smali"]
+    M --> N["Targeted callback compatibility modification"]
+    N --> O["Rebuild, align and sign APK"]
+    O --> P["Successful launch on Samsung Galaxy A15"]
+
+    J --> Q["Physical-device validation"]
+    P --> Q
+
+    Q --> R["Document limitations and future testing"]
