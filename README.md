@@ -42,7 +42,7 @@ See the documentation for the investigation details and limitations.
 - `docs/`: Technical investigation and findings.
 - `screenshots/`: Original screenshots from device testing.
 - `diagrams/`: Original architecture and debugging diagrams.
-- `evidence/`: Sanitised test logs and verification records.
+- `evidence/`: Device test results and verification records.
 
 ## Current status
 
