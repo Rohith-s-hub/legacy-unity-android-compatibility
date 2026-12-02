@@ -8,48 +8,78 @@ The original Lenovo startup logs showed:
 
 The stack trace led through:
 
-- Directory.GetFiles
-- UIManagerOz.HasDarkForestBeenPreviouslyDownloaded
-- UIManagerOz.NextPrompt
+- `System.IO.Directory.GetFiles`
+- `UIManagerOz.HasDarkForestBeenPreviouslyDownloaded`
+- `UIManagerOz.NextPrompt`
 
 The inspected managed method enumerated files in
-Application.persistentDataPath.
+`Application.persistentDataPath` to determine whether previously
+downloaded content existed.
 
-A separate UnauthorizedAccessException involving
+A separate `UnauthorizedAccessException` involving
 `/lastFriendCheck.txt` was also observed.
+
+These exceptions were recorded as separate observations. The
+directory-enumeration workaround described below does not establish
+that the separate file-access issue was resolved.
 
 ## Investigation and workaround
 
-The relevant method was inspected using ILSpy and a managed assembly
-patch was tested.
+The relevant managed method was inspected using ILSpy.
 
-The modified method returned false instead of enumerating the directory.
+A managed assembly modification was tested in which the method returned
+`false` instead of enumerating the persistent-data directory.
 
-The application subsequently launched on the Lenovo tablet.
+After rebuilding and installing the modified application, the game
+successfully launched on the Lenovo tablet.
 
-Important: this workaround bypassed the directory check. It did not
-prove that the underlying persistent-data-path issue was repaired.
+This was a targeted workaround that bypassed the directory check. It
+did not repair or identify the underlying cause of the invalid path.
 
 ## Issue 2: Android 16 JNI bridge crash
 
-On the Samsung Galaxy A15, the crash included:
+On the Samsung Galaxy A15, the application crashed with:
 
 `java.lang.NoSuchMethodError`
 
 The stack trace passed through:
 
-- bitter.jnibridge.JNIBridge
-- java.lang.reflect.Proxy
-- android.app.LoadedApk$ServiceDispatcher
+- `bitter.jnibridge.JNIBridge`
+- `java.lang.reflect.Proxy`
+- `android.app.LoadedApk$ServiceDispatcher`
 
-The JNI bridge used a Java InvocationHandler and forwarded reflected
-method calls to a native invocation method.
+The inspected bridge used a Java `InvocationHandler` and forwarded
+reflected method calls to a native invocation method.
 
-A compatibility modification was investigated for the newer
-ServiceConnection callback signature.
+The investigation focused on the `ServiceConnection.onServiceConnected`
+callback. The newer callback signature contained three parameters,
+while the bridge's native forwarding path was not handling that
+signature correctly.
 
-The modified APK subsequently launched on the Samsung device.
+## Compatibility modification
 
-The precise behaviour and completeness of this workaround require
-further testing. The original proprietary implementation is not
-included in this repository.
+A Smali-level modification was tested in the bridge's invocation
+handler.
+
+For the identified three-argument `onServiceConnected` callback, the
+modification looked up the two-argument method, constructed an argument
+array containing the first two callback arguments, and forwarded that
+legacy method representation through the existing native invocation
+path.
+
+The rebuilt and signed compatibility APK subsequently launched on the
+Samsung Galaxy A15.
+
+This result demonstrates a successful launch after the targeted
+modification. It does not prove that every callback signature or every
+game feature is compatible with Android 16.
+
+## Limitations
+
+- The persistent-data-path issue was bypassed, not repaired.
+- The separate file-access exception was not established as resolved.
+- The JNI modification was tested for the identified callback scenario.
+- Long-duration stability and complete gameplay testing remain
+  outstanding.
+- The original proprietary implementation and modified game binaries
+  are not included in this repository.
